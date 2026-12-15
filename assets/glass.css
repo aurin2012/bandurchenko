@@ -204,9 +204,17 @@ header{z-index:2}
  .actions button,.actions .read{padding-inline:19px;font-size:14px;gap:11px}
 }
 .payment{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--rule);padding:22px 0 16px}
-.payment span{font-size:14px;color:var(--muted);display:block}
-.payment strong{font-size:24px;letter-spacing:-.03em}
-.payment-widget{max-width:100%;border:0}
+.cost span{font-size:14px;color:var(--muted);display:block}
+.cost strong{font-size:24px;letter-spacing:-.03em}
+.cost{flex:1;min-width:138px}
+.payment form{max-width:100%}
+.payment .pay{display:inline-flex;align-items:center;justify-content:center;height:48px;gap:14px;padding-inline:21px;font-size:15px;letter-spacing:-.012em;font-weight:650}
+.payment .pay svg{width:18px;height:18px}
+@media(max-width:540px){
+ .payment{gap:16px}
+ .payment form,.payment .pay{width:100%}
+ .payment .pay{font-size:14px;padding-inline:14px;gap:10px}
+}
 .panel .delivery{font-size:14px;color:var(--muted);margin:0}
 .skip{position:absolute;top:-150px;left:1em;padding:12px;border-radius:20px;z-index:10;background:#fff}
 .skip:focus{top:12px}
@@ -221,35 +229,35 @@ header{z-index:2}
 .fallback .contact-button{margin-right:20px}
 .fallback h3{font-weight:700}
 @media(max-width:350px){.panel{padding-inline:13px}.links{gap:10px}.links a{gap:5px}}
-/* Keep the native scrollbar inside the rounded reading, consultation and course windows. */
+/* Keep the native scrollbar inside the rounded reading, consultation and product windows. */
 @media (forced-colors: none) {
-  dialog:is(.reader,.consultation,.course) {
+  dialog:is(.reader,.consultation,.course,.edition) {
     scrollbar-width: thin;
     scrollbar-color: #aaa59e transparent;
   }
   @supports selector(::-webkit-scrollbar) {
-    dialog:is(.reader,.consultation,.course) {
+    dialog:is(.reader,.consultation,.course,.edition) {
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
-    dialog:is(.reader,.consultation,.course)::-webkit-scrollbar {
+    dialog:is(.reader,.consultation,.course,.edition)::-webkit-scrollbar {
       width: 16px;
       background: transparent;
     }
-    dialog:is(.reader,.consultation,.course)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-    dialog:is(.reader,.consultation,.course)::-webkit-scrollbar-track {
+    dialog:is(.reader,.consultation,.course,.edition)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    dialog:is(.reader,.consultation,.course,.edition)::-webkit-scrollbar-track {
       margin-block: 26px;
       background: transparent;
     }
-    dialog:is(.reader,.consultation,.course)::-webkit-scrollbar-thumb {
+    dialog:is(.reader,.consultation,.course,.edition)::-webkit-scrollbar-thumb {
       min-height: 46px;
       border: 5px solid transparent;
       border-radius: 999px;
       background: #79716780;
       background-clip: padding-box;
     }
-    dialog:is(.reader,.consultation,.course)::-webkit-scrollbar-thumb:hover { background-color: #797167b3; }
-    dialog:is(.reader,.consultation,.course)::-webkit-scrollbar-thumb:active { background-color: #70685e; }
+    dialog:is(.reader,.consultation,.course,.edition)::-webkit-scrollbar-thumb:hover { background-color: #797167b3; }
+    dialog:is(.reader,.consultation,.course,.edition)::-webkit-scrollbar-thumb:active { background-color: #70685e; }
   }
 }
 

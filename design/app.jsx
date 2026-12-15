@@ -20,7 +20,7 @@ const data = {
   })),
   books:[...document.querySelectorAll('.product-card')].map(card=>{
     const d=document.querySelector('#editions').content.getElementById(card.querySelector('a').getAttribute('aria-controls'))
-    const widget=d.querySelector('iframe')
+    const form=d.querySelector('.purchase-form')
     return {
       title:card.querySelector('h3').textContent,
       subtitle:card.querySelector('.card-subtitle')?.textContent,
@@ -29,8 +29,7 @@ const data = {
       image:card.querySelector('img').getAttribute('src'),
       text:d.querySelector('.original').innerHTML,
       review:d.querySelector('.review').getAttribute('href'),
-      payment:widget.getAttribute('src'),
-      label:widget.title,
+      payment:{action:form.getAttribute('action'),fields:[...form.querySelectorAll('input')].map(({name,value})=>({name,value}))},
       format:[...d.querySelectorAll('.payment-line .kind,.payment-line .chips span')].map(el=>el.textContent).join(' · '),
       delivery:d.querySelector('.delivery-note').textContent
     }
@@ -50,6 +49,17 @@ function GlassLink({href,children}){
  return <Button asChild size="md" className="action-pill clear" tint={.22} icon={<Icon/>}><a {...ext} href={href}>{children}</a></Button>
 }
 function Contacts(){return <div className="contacts">{[['Telegram','https://t.me/Aurin2012'],['ВКонтакте','https://vk.me/bandurchenko17']].map(([n,url])=><GlassLink key={url} href={url}>{n}</GlassLink>)}</div>}
+function Purchase({book}){
+ return <div className="payment">
+   <div className="cost"><strong>{book.price}</strong><span>{book.format}</span></div>
+   <form action={book.payment.action} method="post" target="_blank" rel="noopener noreferrer" acceptCharset="UTF-8">
+     {book.payment.fields.map(({name,value})=><input key={name} type="hidden" name={name} value={value}/>)}
+     <Button asChild size="lg" className="pay primary" material="tinted" icon={<Icon/>}>
+       <button type="submit" aria-label={'Оплатить через ЮMoney · '+book.title+' · '+book.price}>Оплатить через ЮMoney</button>
+     </Button>
+   </form>
+ </div>
+}
 function Panel({id,close,open}){
  const ref=useRef(null)
  useLayoutEffect(()=>{
@@ -62,11 +72,11 @@ function Panel({id,close,open}){
    return ()=>{ d.close(); COHESION.on = previous }
  },[id])
  let article=id==='article', book=typeof id==='number'?data.books[id]:null,consult=id==='consultation'
- return <dialog ref={ref} className={article?'reader':consult?'consultation':book?.type==='Видеокурс'?'course':''} aria-labelledby="modal-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()
+ return <dialog ref={ref} className={article?'reader':consult?'consultation':book?.type==='Видеокурс'?'course':book?'edition':''} aria-labelledby="modal-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()
  const link=e.target.closest('a[href^="#section-"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView()}}}>
  <div className="panel"><div className="panel-top"><span className="eyebrow">{article?'Статья':book?book.type:'Николай Бандурченко'}</span><Button className="circle clear" tint={.24} aria-label="Закрыть" onClick={close}><Icon name="close"/></Button></div>
  <h2 id="modal-title">{article?'Мой подход к терапии':book?book.title:consult?'Консультация':'Связаться со мной'}</h2>
- {article?<><details><summary>Содержание</summary><Raw className="toc" html={data.toc}/></details><Raw className="prose" html={data.article}/><Button material="tinted" className="plain" size="lg" icon={<Icon/>} onClick={()=>open('consultation')}>Записаться на консультацию</Button></>:book?<>{book.subtitle&&<p>{book.subtitle}</p>}<Raw className="prose" html={book.text}/><div className="links"><GlassLink href={book.review}>Отзывы</GlassLink><GlassLink href={data.base+'offer.html'}>Условия покупки</GlassLink></div><div className="payment"><div><strong>{book.price}</strong><span>{book.format}</span></div><iframe key={book.payment} className="payment-widget" title={book.label} src={book.payment} width="256" height="42" scrolling="no"/></div><p className="delivery">{book.delivery}</p></>:<>
+ {article?<><details><summary>Содержание</summary><Raw className="toc" html={data.toc}/></details><Raw className="prose" html={data.article}/><Button material="tinted" className="plain" size="lg" icon={<Icon/>} onClick={()=>open('consultation')}>Записаться на консультацию</Button></>:book?<>{book.subtitle&&<p>{book.subtitle}</p>}<Raw className="prose" html={book.text}/><div className="links"><GlassLink href={book.review}>Отзывы</GlassLink><GlassLink href={data.base+'offer.html'}>Условия покупки</GlassLink></div><Purchase book={book}/><p className="delivery">{book.delivery}</p></>:<>
  {consult&&<><div className="info"><span>Дистанционно</span><span>1 час</span><strong>5 000 ₽</strong></div><section className="meeting" aria-labelledby="meeting-title"><h3 id="meeting-title">Как проходит консультация</h3><Raw className="prose" html={data.about}/></section><p>Напишите мне, чтобы договориться о встрече</p></>}
  <Contacts/>{!consult&&<a className="mail" href="mailto:hison.com.ua@yandex.ru">hison.com.ua@yandex.ru</a>}
  </>}
