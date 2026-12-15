@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0;color:#302f2c;background:#eceae6;font:450 17px/1.76 Manrope,Arial,sans-serif;overflow-wrap:anywhere}
+main{width:min(90%,800px);margin:42px auto 80px}
+h1,h2{font:550 clamp(42px,5vw,70px)/1.07 Cormorant,Georgia,serif;letter-spacing:-.04em;margin:28px 0}
+h2{font-size:clamp(32px,3vw,44px);margin-top:42px}
+h3{font-size:22px;line-height:1.3;margin:32px 0 20px}
+a{color:inherit;text-underline-offset:4px}a:hover{color:#865c39}
+.eyebrow,.back-link,.article-back{font-size:14px;font-weight:600}
+.eyebrow{margin-top:32px;color:#62594f}
+.back-link,.article-back{display:inline-flex;align-items:center;gap:14px;text-decoration:none;padding:12px 20px;border:1px solid #fff9;border-radius:28px;background:#ffffff63;box-shadow:0 3px 14px #463c2a15}
+.article-back{margin-top:32px}
+.article-back svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+.therapy-page{width:min(90%,1070px)}
+.therapy-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;align-items:start;border-top:1px solid #3b352b29;padding-top:34px}
+.therapy-contents{position:sticky;top:24px;display:grid;gap:12px;font-size:14px}
+.therapy-contents span{font-weight:750}.therapy-contents a{text-decoration:none}
+.therapy-text>p:first-child{margin-top:0}
+hr{border:none;border-top:1px solid #3b352b29;margin:36px 0}
+.skip{position:absolute;top:-120px}.skip:focus{top:4px}
+[id]{scroll-margin-top:24px}
+@media(max-width:830px){main{margin-top:24px}.therapy-layout{display:block}.therapy-contents{position:static;margin-bottom:32px}body{font-size:16px}}

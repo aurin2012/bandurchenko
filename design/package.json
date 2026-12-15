@@ -1,0 +1,14 @@
+{
+  "name": "bandurchenko-site",
+  "private": true,
+  "scripts": {
+    "build": "esbuild app.jsx --bundle --jsx=automatic --minify --target=es2021 --legal-comments=inline --outfile=../assets/glass.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13"
+  }
+}
