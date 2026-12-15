@@ -1,6 +1,7 @@
 import {useState,useRef,useEffect,useLayoutEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {GlassButton as Button} from './glass/glass-button'
+import {COHESION} from './glass/engine'
 import {GlassTabs} from './glass/glass-tabs'
 const data = {
   base:'./',
@@ -42,17 +43,31 @@ const tabs=[{value:'home',label:'Главная'},{value:'socials',label:'Соц
 const paths={out:'M5 19 19 5M5 5h14v14',right:'M3 12h18m-7-7 7 7-7 7',up:'M12 21V3M4 11l8-8 8 8',close:'M5 5l14 14M19 5 5 19',send:'M21 3 3 10.1q-1 .45.1.9l6.5 2.4L19.8 4 10.6 14.3l2.4 6.6q.4 1 1 0L21 3Z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'}
 function Icon({name='out'}){return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.65"><path d={paths[name]}/></svg>}
 function Raw({html,className}){return <div className={className} dangerouslySetInnerHTML={{__html:html}}/>}
-function Contacts(){return <div className="contacts">{[['Telegram','https://t.me/Aurin2012'],['ВКонтакте','https://vk.me/bandurchenko17']].map(([n,url])=><a key={url} {...ext} href={url}>{n}<Icon/></a>)}</div>}
+function CardAction({children}){
+ return <Button asChild size="md" className="action-pill clear" tint={.22} icon={<Icon name="right"/>}><span>{children}</span></Button>
+}
+function GlassLink({href,children}){
+ return <Button asChild size="md" className="action-pill clear" tint={.22} icon={<Icon/>}><a {...ext} href={href}>{children}</a></Button>
+}
+function Contacts(){return <div className="contacts">{[['Telegram','https://t.me/Aurin2012'],['ВКонтакте','https://vk.me/bandurchenko17']].map(([n,url])=><GlassLink key={url} href={url}>{n}</GlassLink>)}</div>}
 function Panel({id,close,open}){
  const ref=useRef(null)
- useLayoutEffect(()=>{const d=ref.current;d.showModal();d.scrollTop=0;return ()=>d.close()},[id])
+ useLayoutEffect(()=>{
+   // The page behind the dialog occupies a different visual layer.
+   const previous = COHESION.on
+   COHESION.on = false
+   const d = ref.current
+   d.showModal()
+   d.scrollTop = 0
+   return ()=>{ d.close(); COHESION.on = previous }
+ },[id])
  let article=id==='article', book=typeof id==='number'?data.books[id]:null,consult=id==='consultation'
- return <dialog ref={ref} className={article?'reader':''} aria-labelledby="modal-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()
+ return <dialog ref={ref} className={article?'reader':consult?'consultation':''} aria-labelledby="modal-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()
  const link=e.target.closest('a[href^="#section-"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView()}}}>
- <div className="panel"><div className="panel-top"><span className="eyebrow">{article?'Статья':book?book.type:'Николай Бандурченко'}</span><button aria-label="Закрыть" onClick={close}><Icon name="close"/></button></div>
+ <div className="panel"><div className="panel-top"><span className="eyebrow">{article?'Статья':book?book.type:'Николай Бандурченко'}</span><Button className="circle clear" tint={.24} aria-label="Закрыть" onClick={close}><Icon name="close"/></Button></div>
  <h2 id="modal-title">{article?'Мой подход к терапии':book?book.title:consult?'Консультация':'Связаться со мной'}</h2>
- {article?<><details><summary>Содержание</summary><Raw className="toc" html={data.toc}/></details><Raw className="prose" html={data.article}/><button className="plain" onClick={()=>open('consultation')}>Записаться на консультацию <Icon/></button></>:book?<>{book.subtitle&&<p>{book.subtitle}</p>}<Raw className="prose" html={book.text}/><div className="links"><a {...ext} href={book.review}>Отзывы <Icon/></a><a {...ext} href={data.base+'offer.html'}>Условия покупки <Icon/></a></div><div className="payment"><div><strong>{book.price}</strong><span>{book.format}</span></div><iframe key={book.payment} className="payment-widget" title={book.label} src={book.payment} width="256" height="42" scrolling="no"/></div><p className="delivery">{book.delivery}</p></>:<>
- {consult&&<><div className="info"><span>Дистанционно</span><span>1 час</span><strong>5 000 ₽</strong></div><details><summary>Как проходит консультация</summary><Raw className="prose" html={data.about}/></details><p>Напишите мне, чтобы договориться о встрече</p></>}
+ {article?<><details><summary>Содержание</summary><Raw className="toc" html={data.toc}/></details><Raw className="prose" html={data.article}/><Button material="tinted" className="plain" size="lg" icon={<Icon/>} onClick={()=>open('consultation')}>Записаться на консультацию</Button></>:book?<>{book.subtitle&&<p>{book.subtitle}</p>}<Raw className="prose" html={book.text}/><div className="links"><GlassLink href={book.review}>Отзывы</GlassLink><GlassLink href={data.base+'offer.html'}>Условия покупки</GlassLink></div><div className="payment"><div><strong>{book.price}</strong><span>{book.format}</span></div><iframe key={book.payment} className="payment-widget" title={book.label} src={book.payment} width="256" height="42" scrolling="no"/></div><p className="delivery">{book.delivery}</p></>:<>
+ {consult&&<><div className="info"><span>Дистанционно</span><span>1 час</span><strong>5 000 ₽</strong></div><section className="meeting" aria-labelledby="meeting-title"><h3 id="meeting-title">Как проходит консультация</h3><Raw className="prose" html={data.about}/></section><p>Напишите мне, чтобы договориться о встрече</p></>}
  <Contacts/>{!consult&&<a className="mail" href="mailto:hison.com.ua@yandex.ru">hison.com.ua@yandex.ru</a>}
  </>}
  </div></dialog>
@@ -126,17 +141,17 @@ function App(){
  <div><h3><a {...ext} href={s.profile}>{s.name}{i===2&&<sup>*</sup>}</a></h3><small>{s.desc}</small></div>
  <Button asChild size="md" className="round clear" tint={.24}><a aria-label={'Открыть '+s.name} {...ext} href={s.profile}><Icon/></a></Button>
  </div>
- <a className="snippet" href={s.post} {...ext}><p>{s.excerpt}</p><span>Читать пост <Icon name="right"/></span></a>
+ <a className="snippet" href={s.post} {...ext}><p>{s.excerpt}</p><CardAction>Читать пост</CardAction></a>
  </article>)}</div>
  </section>
  <section id="collection" className="block-section">
  <h2>Книги и видеокурс</h2>
  <div className="tiles">{data.books.map((b,i)=><button className="product" key={b.title} onClick={()=>setPanel(i)}>
  <span className="cover"><img loading="lazy" alt="" src={b.image}/></span><span className="book-info"><small>{b.type}</small><strong>{b.title}</strong><span className="caption">{b.subtitle||(i===2?'11 уроков и безлимитное сопровождение':'Word · PDF')}</span>
- <span className="bottom"><span>Аннотация <Icon name="right"/></span>{b.price}</span></span></button>)}</div></section>
+ <span className="bottom"><CardAction>Аннотация</CardAction>{b.price}</span></span></button>)}</div></section>
  <footer><div><div>Бандурченко Николай Владимирович</div><span>Самозанятый · ИНН 910816689499</span></div>
  <div><a href="mailto:hison.com.ua@yandex.ru">hison.com.ua@yandex.ru</a><a href={data.base+'offer.html'} {...ext}>Условия покупки / оферта</a></div>
- <button aria-label="Наверх" onClick={()=>go('home')}><Icon name="up"/></button>
+ <Button className="circle clear" tint={.24} aria-label="Наверх" onClick={()=>go('home')}><Icon name="up"/></Button>
  <p>{data.note}</p></footer>
  </div></main>
  <nav><GlassTabs className="menu" size="lg" highlightClassName="lens" aria-label="Разделы сайта" options={tabs} value={active} onValueChange={go}/></nav>
