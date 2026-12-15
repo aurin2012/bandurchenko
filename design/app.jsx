@@ -62,7 +62,7 @@ function Panel({id,close,open}){
    return ()=>{ d.close(); COHESION.on = previous }
  },[id])
  let article=id==='article', book=typeof id==='number'?data.books[id]:null,consult=id==='consultation'
- return <dialog ref={ref} className={article?'reader':consult?'consultation':''} aria-labelledby="modal-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()
+ return <dialog ref={ref} className={article?'reader':consult?'consultation':book?.type==='Видеокурс'?'course':''} aria-labelledby="modal-title" onCancel={close} onClick={e=>{if(e.target===ref.current)close()
  const link=e.target.closest('a[href^="#section-"]');if(link){e.preventDefault();document.getElementById(link.hash.slice(1))?.scrollIntoView()}}}>
  <div className="panel"><div className="panel-top"><span className="eyebrow">{article?'Статья':book?book.type:'Николай Бандурченко'}</span><Button className="circle clear" tint={.24} aria-label="Закрыть" onClick={close}><Icon name="close"/></Button></div>
  <h2 id="modal-title">{article?'Мой подход к терапии':book?book.title:consult?'Консультация':'Связаться со мной'}</h2>
